@@ -1,0 +1,330 @@
+/* =============================================================================
+ * vx-theme.css — lớp giao diện mới cho VisionBox × Lilyzono (Cloudflare build)
+ * Giữ nguyên màu chủ đạo VisionBox: nền than #14161c, panel #1c1f28, nhấn đỏ #e2483d.
+ * Nạp SAU styles.css / vb-extra.css. Không đổi id/class gốc → không phá JS cũ.
+ * ========================================================================== */
+
+:root {
+  --vx-red: #e2483d;
+  --vx-red-2: #ff6a5c;
+  --vx-red-3: #b9342a;
+  --vx-grad: linear-gradient(135deg, #ff6a5c 0%, #e2483d 45%, #b9342a 100%);
+  --vx-glow: 0 8px 28px -10px rgba(226, 72, 61, .65);
+  --vx-radius: 14px;
+  --vx-radius-sm: 10px;
+  --vx-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -18px rgba(0, 0, 0, .7);
+  --vx-ring: 0 0 0 3px rgba(226, 72, 61, .22);
+  --vx-bar-h: 58px;
+  --font-ui: "Be Vietnam Pro", -apple-system, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", "Segoe UI Semibold", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "SFMono-Regular", ui-monospace, monospace;
+  --bg: #14161c;
+  --panel: #1c1f28;
+  --panel-2: #20232d;
+  --border: #2a2e3a;
+  --text: #e8e6e1;
+  --text-muted: #8b8f9c;
+  --ok: #5fb3a3;
+  --warn: #d9a441;
+}
+
+/* ---------- nền: than VisionBox + quầng đỏ rất nhẹ ---------- */
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-ui);
+  color: var(--text, #e8e6e1);
+  color-scheme: dark;
+  background:
+    radial-gradient(1200px 520px at -10% -12%, rgba(226, 72, 61, .10), transparent 60%),
+    radial-gradient(900px 420px at 110% -8%, rgba(226, 72, 61, .06), transparent 60%),
+    var(--bg, #14161c);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.light-theme {
+  --bg: #f6f6f8;
+  --panel: #ffffff;
+  --panel-2: #f0f1f4;
+  --border: #dcdfe6;
+  --text: #16181d;
+  --text-muted: #666b76;
+  --ok: #1f8f77;
+  --warn: #a6740b;
+  color: var(--text, #16181d);
+  color-scheme: light;
+  background:
+    radial-gradient(1200px 520px at -10% -12%, rgba(214, 57, 46, .08), transparent 60%),
+    var(--bg, #f6f6f8);
+}
+::selection { background: rgba(226, 72, 61, .35); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: #3a3f4d transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #343946; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: #4a5060; background-clip: padding-box; }
+body.light-theme * { scrollbar-color: #c4c8d2 transparent; }
+
+/* =============================================================================
+ * APP BAR (do vx-shell.js chèn vào mọi trang)
+ * ========================================================================== */
+.vx-appbar {
+  position: sticky; top: 0; z-index: 900;
+  height: var(--vx-bar-h);
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 clamp(12px, 2.4vw, 28px);
+  background: rgba(20, 22, 28, .78);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+body.light-theme .vx-appbar { background: rgba(255, 255, 255, .82); border-bottom-color: rgba(0, 0, 0, .07); }
+.vx-appbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 72, 61, .55), transparent);
+  opacity: .55; pointer-events: none;
+}
+.vx-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text, #e8e6e1); flex: 0 0 auto; }
+.vx-logo {
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--vx-grad); box-shadow: var(--vx-glow); color: #fff;
+}
+.vx-logo svg { width: 18px; height: 18px; }
+.vx-brand b { font-family: var(--font-display); font-size: 17px; letter-spacing: -.01em; font-weight: 800; }
+.vx-brand small { display: block; font-size: 10.5px; color: var(--text-muted, #8b8f9c); font-weight: 500; letter-spacing: .02em; margin-top: -2px; }
+
+.vx-nav { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; padding: 4px 0; }
+.vx-nav::-webkit-scrollbar { display: none; }
+.vx-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px; border-radius: 999px; white-space: nowrap;
+  color: var(--text-muted, #8b8f9c); text-decoration: none; font-size: 13.5px; font-weight: 600;
+  transition: color .15s, background .15s;
+}
+.vx-tab svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.vx-tab:hover { color: var(--text, #e8e6e1); background: rgba(255, 255, 255, .05); }
+body.light-theme .vx-tab:hover { background: rgba(0, 0, 0, .04); }
+.vx-tab.is-active { color: #fff; background: var(--vx-grad); box-shadow: var(--vx-glow); }
+.vx-tab .vx-badge { margin-left: 2px; }
+.vx-badge {
+  display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 6px;
+  border-radius: 99px; background: #fff; color: var(--vx-red); font-size: 11px; font-weight: 800; line-height: 1;
+}
+.vx-tab:not(.is-active) .vx-badge { background: var(--vx-red); color: #fff; }
+.vx-badge:empty, .vx-badge[data-n="0"] { display: none; }
+
+.vx-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.vx-iconbtn {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+  border: 1px solid var(--border, #2a2e3a); background: var(--panel, #1c1f28); color: var(--text, #e8e6e1);
+  cursor: pointer; transition: border-color .15s, color .15s, transform .1s;
+}
+.vx-iconbtn:hover { border-color: var(--vx-red); color: var(--vx-red); }
+.vx-iconbtn:active { transform: scale(.95); }
+.vx-iconbtn svg { width: 17px; height: 17px; }
+.vx-update-pill {
+  display: none; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+  background: rgba(95, 179, 163, .14); color: var(--ok, #5fb3a3); border: 1px solid rgba(95, 179, 163, .4);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.vx-update-pill.on { display: inline-flex; }
+
+@media (max-width: 760px) {
+  .vx-brand small { display: none; }
+  .vx-brand b { display: none; }
+  .vx-tab { padding: 8px 10px; font-size: 12.5px; }
+  .vx-tab .vx-tab-label { display: none; }
+  .vx-tab.is-active .vx-tab-label { display: inline; }
+}
+
+/* =============================================================================
+ * TRANG DỊCH (index.html) — tinh chỉnh khung gốc VisionBox
+ * ========================================================================== */
+body.vx-home .topbar {
+  margin: 16px clamp(12px, 2.4vw, 28px) 0;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent), var(--panel, #1c1f28);
+  border: 1px solid var(--border, #2a2e3a);
+  border-radius: var(--vx-radius);
+  box-shadow: var(--vx-shadow);
+  position: relative; top: auto;
+}
+body.vx-home .topbar .brand h1 {
+  font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; font-size: 22px;
+  background: linear-gradient(90deg, var(--text, #e8e6e1), var(--text, #e8e6e1) 55%, var(--vx-red-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body.vx-home .topbar .brand h1::before { content: "Dịch manga · "; font-weight: 600; }
+body.vx-home .lang-bar {
+  margin: 12px clamp(12px, 2.4vw, 28px) 0;
+  padding: 12px 18px;
+  background: var(--panel, #1c1f28);
+  border: 1px solid var(--border, #2a2e3a);
+  border-radius: var(--vx-radius);
+  box-shadow: var(--vx-shadow);
+}
+body.vx-home #results-area { padding-left: clamp(12px, 2.4vw, 28px); padding-right: clamp(12px, 2.4vw, 28px); }
+body.vx-home .dropzone {
+  border-radius: var(--vx-radius);
+  border: 1.5px dashed rgba(226, 72, 61, .35);
+  background:
+    radial-gradient(600px 220px at 50% 0%, rgba(226, 72, 61, .07), transparent 70%),
+    var(--panel, #1c1f28);
+}
+body.vx-home .dropzone.dragover, body.vx-home .dropzone.drag-over { border-color: var(--vx-red); box-shadow: var(--vx-ring); }
+body.vx-home .placeholder p { font-size: 15px; }
+body.vx-home .manga-item {
+  border-radius: var(--vx-radius);
+  border: 1px solid var(--border, #2a2e3a);
+  box-shadow: var(--vx-shadow);
+  overflow: hidden;
+}
+body.vx-home .summary { margin: 16px clamp(12px, 2.4vw, 28px); gap: 14px; }
+body.vx-home .summary-col { border-radius: var(--vx-radius); overflow: hidden; border: 1px solid var(--border, #2a2e3a); }
+
+/* nút gốc */
+.btn {
+  border-radius: 10px !important;
+  font-weight: 600;
+  transition: transform .1s var(--ease-soft, ease), filter .15s, box-shadow .15s, border-color .15s, background .15s !important;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn-primary:not(:disabled) { background: var(--vx-grad) !important; border-color: transparent !important; color: #fff !important; box-shadow: var(--vx-glow); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:focus-visible, .icon-btn:focus-visible { outline: none; box-shadow: var(--vx-ring) !important; }
+
+/* input / select chung cho trang chính */
+.topbar select, .lang-bar select, .settings-panel select, .topbar input[type=text], .topbar input[type=password] {
+  border-radius: 10px !important;
+  transition: border-color .15s, box-shadow .15s;
+}
+.topbar select:focus, .lang-bar select:focus, .settings-panel select:focus, .topbar input:focus { border-color: var(--vx-red) !important; box-shadow: var(--vx-ring); outline: none; }
+.settings-panel, .content-type-menu, .export-menu, .refine-menu {
+  border-radius: 12px !important;
+  box-shadow: 0 18px 48px -12px rgba(0, 0, 0, .65) !important;
+}
+.modal-box, .vb-modal { border-radius: 16px !important; }
+
+/* =============================================================================
+ * STUDIO / BATCH / MERGE (vbs-*) — đổi xanh dương → đỏ VisionBox
+ * ========================================================================== */
+body:has(.vbs-main) {
+  --bg: #14161c; --bg2: #1c1f28; --bg3: #20232d; --bd: #2a2e3a; --fg: #e8e6e1; --dim: #8b8f9c;
+  --acc: #e2483d; --ok: #5fb3a3; --bad: #ff6a5c; --warn: #d9a441;
+  --text: var(--fg); --text-muted: var(--dim); --panel: var(--bg2); --panel-2: var(--bg3); --border: var(--bd);
+  font-family: var(--font-ui);
+}
+body.light-theme:has(.vbs-main) {
+  --bg: #f6f6f8; --bg2: #ffffff; --bg3: #f0f1f4; --bd: #dcdfe6; --fg: #16181d; --dim: #666b76;
+  --acc: #d6392e; --ok: #1f8f77; --bad: #d6392e; --warn: #a6740b; color-scheme: light;
+}
+body:has(.vbs-main) .vbs-top {
+  max-width: 1100px; margin: 22px auto 0; padding: 22px 26px;
+  background:
+    radial-gradient(500px 180px at 0% 0%, rgba(226, 72, 61, .16), transparent 70%),
+    var(--bg2);
+  border: 1px solid var(--bd); border-radius: 18px; box-shadow: var(--vx-shadow);
+}
+body:has(.vbs-main) .vbs-top h1 { font-family: var(--font-display); font-size: 24px; letter-spacing: -.02em; font-weight: 800; }
+body:has(.vbs-main) .vbs-nav {
+  position: static; max-width: 1100px; margin: 10px auto 0; padding: 0 4px;
+  background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body:has(.vbs-main) .vbs-nav .vbs-tab { display: none; }       /* đã có app bar */
+body:has(.vbs-main) .vbs-main { max-width: 1100px; padding-top: 14px; }
+.vbs-card {
+  border-radius: 16px !important; box-shadow: var(--vx-shadow);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .02), transparent 40%), var(--bg2) !important;
+  padding: 18px 20px !important;
+}
+.vbs-main h2 { font-family: var(--font-display); font-size: 16.5px !important; letter-spacing: -.01em; }
+.vbs-main h2 .vx-step {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px;
+  background: var(--vx-grad); color: #fff; font-size: 12px; font-weight: 800; box-shadow: var(--vx-glow);
+}
+.vbs-btn { border-radius: 10px !important; font-weight: 600; }
+.vbs-btn.primary { background: var(--vx-grad) !important; border-color: transparent !important; box-shadow: var(--vx-glow); }
+.vbs-btn:focus-visible, .vbs-main :is(input, select, textarea):focus, .vbs-modal :is(input, select, textarea):focus { box-shadow: var(--vx-ring) !important; }
+.vbs-drop { border-color: rgba(226, 72, 61, .3) !important; border-radius: 14px !important; background: radial-gradient(500px 160px at 50% 0%, rgba(226, 72, 61, .06), transparent 70%), var(--bg) !important; }
+.vbs-drop.over { border-color: var(--acc) !important; background: rgba(226, 72, 61, .08) !important; }
+.vbs-chip:has(input:checked) { color: var(--vx-red-2) !important; background: rgba(226, 72, 61, .12) !important; border-color: var(--acc) !important; }
+.vbs-progress > div { background: var(--vx-grad) !important; }
+.vbs-chapter.run { background: rgba(226, 72, 61, .12) !important; }
+.vbs-advtabs .vbs-tab:hover { background: rgba(226, 72, 61, .10) !important; }
+.vbs-advtabs .vbs-tab.on { background: rgba(226, 72, 61, .08) !important; }
+.vbs-toast, .vb-toast { background: #0b0c10 !important; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 12px 36px rgba(0, 0, 0, .5); }
+
+/* =============================================================================
+ * COMPONENTS DÙNG CHUNG (vx-*) — trang Tủ truyện & phần mới
+ * ========================================================================== */
+.vx-wrap { max-width: 1240px; margin: 0 auto; padding: 18px clamp(12px, 2.4vw, 28px) 80px; }
+.vx-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .02), transparent 40%), var(--panel, #1c1f28);
+  border: 1px solid var(--border, #2a2e3a); border-radius: 16px; box-shadow: var(--vx-shadow); padding: 18px 20px;
+}
+.vx-h { font-family: var(--font-display); letter-spacing: -.02em; margin: 0; }
+.vx-muted { color: var(--text-muted, #8b8f9c); }
+.vx-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vx-sp { flex: 1 1 auto; }
+.vx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 10px;
+  border: 1px solid var(--border, #2a2e3a); background: var(--panel-2, #20232d); color: var(--text, #e8e6e1);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: border-color .15s, color .15s, filter .15s, transform .1s, background .15s;
+}
+.vx-btn svg { width: 16px; height: 16px; }
+.vx-btn:hover:not(:disabled) { border-color: var(--vx-red); color: var(--vx-red-2); }
+.vx-btn:active:not(:disabled) { transform: scale(.97); }
+.vx-btn:disabled { opacity: .45; cursor: not-allowed; }
+.vx-btn:focus-visible { outline: none; box-shadow: var(--vx-ring); }
+.vx-btn.primary { background: var(--vx-grad); color: #fff; border-color: transparent; box-shadow: var(--vx-glow); }
+.vx-btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+.vx-btn.ghost { background: transparent; }
+.vx-btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+.vx-btn.danger:hover:not(:disabled) { background: rgba(226, 72, 61, .1); }
+.vx-input, .vx-select, .vx-textarea {
+  width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 14px;
+  background: var(--panel-2, #20232d); color: var(--text, #e8e6e1); border: 1px solid var(--border, #2a2e3a);
+  transition: border-color .15s, box-shadow .15s;
+}
+.vx-textarea { height: auto; padding: 10px 12px; line-height: 1.6; resize: vertical; }
+.vx-select { -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 15px; }
+.vx-input:focus, .vx-select:focus, .vx-textarea:focus { outline: none; border-color: var(--vx-red); box-shadow: var(--vx-ring); }
+.vx-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, #8b8f9c); margin-bottom: 6px; }
+.vx-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border, #2a2e3a); background: var(--panel-2, #20232d); color: var(--text-muted, #8b8f9c); white-space: nowrap;
+}
+.vx-chip.red { color: #fff; background: var(--vx-grad); border-color: transparent; }
+.vx-chip.ok { color: var(--ok, #5fb3a3); border-color: rgba(95, 179, 163, .45); background: rgba(95, 179, 163, .1); }
+.vx-chip.warn { color: var(--warn, #d9a441); border-color: rgba(217, 164, 65, .45); background: rgba(217, 164, 65, .1); }
+button.vx-chip { cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+button.vx-chip.on { color: var(--vx-red-2); border-color: var(--vx-red); background: rgba(226, 72, 61, .12); }
+.vx-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--panel-2, #20232d); border: 1px solid var(--border, #2a2e3a); }
+.vx-seg button { border: 0; background: transparent; color: var(--text-muted, #8b8f9c); font: inherit; font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 9px; cursor: pointer; }
+.vx-seg button.on { background: var(--panel, #1c1f28); color: var(--text, #e8e6e1); box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 4px 12px -6px rgba(0, 0, 0, .6); }
+.vx-seg button.on .vx-badge { background: var(--vx-red); color: #fff; }
+
+.vx-skel { position: relative; overflow: hidden; background: var(--panel-2, #20232d); border-radius: 10px; }
+.vx-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .05), transparent); animation: vxShimmer 1.2s infinite; }
+@keyframes vxShimmer { to { transform: translateX(100%); } }
+@keyframes vxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.vx-modal { position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(6, 7, 10, .66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.vx-modal.on { display: flex; animation: vxIn .18s ease; }
+.vx-modal-box { width: min(980px, 100%); max-height: min(92vh, 940px); overflow: auto; overscroll-behavior: contain;
+  background: var(--panel, #1c1f28); border: 1px solid var(--border, #2a2e3a); border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.vx-modal-box.sm { width: min(560px, 100%); }
+
+.vx-toast { position: fixed; left: 50%; bottom: 26px; z-index: 3000; transform: translateX(-50%) translateY(14px); opacity: 0; pointer-events: none;
+  padding: 10px 18px; border-radius: 99px; background: #0b0c10; color: #fff; font-size: 13px; font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 12px 36px rgba(0, 0, 0, .5); transition: .2s; }
+.vx-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.vx-empty { text-align: center; padding: 48px 20px; color: var(--text-muted, #8b8f9c); }
+.vx-empty svg { width: 46px; height: 46px; opacity: .5; margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

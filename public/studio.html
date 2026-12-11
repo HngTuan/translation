@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14161c">
+  <title>VisionBox — Studio Tạo Ngữ Cảnh Truyện 8 Phần</title>
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vb-extra.css">
+  <link rel="stylesheet" href="assets/vx-theme.css">
+  <style>
+    .vxc-meta-box {
+      margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg, #14161c); border: 1px solid var(--bd, #2a2e3a);
+      display: none; gap: 12px; align-items: flex-start;
+    }
+    .vxc-meta-box.on { display: flex; }
+    .vxc-meta-box img { width: 58px; height: 82px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+    .vxc-sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; margin-top: 10px; }
+    .vxc-sec-card {
+      background: var(--bg, #14161c); border: 1px solid var(--bd, #2a2e3a); border-radius: 12px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .vxc-sec-card h3 { margin: 0; font-size: 13px; font-weight: 800; color: var(--vx-red-2, #ff6a5c); letter-spacing: .02em; }
+    .vxc-sec-card pre {
+      margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.6 var(--font-mono);
+      color: var(--fg, #e8e6e1); max-height: 240px; overflow: auto;
+    }
+    .vxc-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .vxc-suggest {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<header class="vbs-top">
+  <div>
+    <h1>VisionBox Studio · Tạo Ngữ Cảnh Truyện Thông Minh</h1>
+    <p class="vbs-hint">Quét ảnh song song đa luồng + đối chiếu nhân vật chính chủ (AniList/Jikan) → dựng hồ sơ 8 phần chuẩn xưng hô tiếng Việt</p>
+  </div>
+</header>
+<nav class="vbs-nav"></nav>
+
+<main class="vbs-main">
+  <section class="vbs-card">
+    <h2>1. Nguồn ảnh chương truyện</h2>
+    <div class="vbs-drop" id="c-drop">
+      <p>Kéo &amp; thả <b>thư mục chương</b>, file <b>.zip / .cbz</b> hoặc <b>ảnh rời</b> vào đây, hoặc</p>
+      <div class="vbs-row" style="justify-content:center">
+        <label class="vbs-btn primary" for="c-folder">📁 Chọn thư mục</label>
+        <input type="file" id="c-folder" webkitdirectory directory multiple hidden>
+        <label class="vbs-btn" for="c-zip">🗜 Chọn .zip / .cbz</label>
+        <input type="file" id="c-zip" accept=".zip,.cbz,application/zip" multiple hidden>
+        <label class="vbs-btn" for="c-imgs">🖼 Chọn ảnh rời</label>
+        <input type="file" id="c-imgs" accept="image/*" multiple hidden>
+        <button type="button" class="vbs-btn danger" id="c-clear-src" hidden>Xoá ảnh đã nạp</button>
+      </div>
+      <p class="vbs-hint">Mỗi thư mục con = 1 chương. Chế độ lấy mẫu thông minh tự bỏ qua trang trắng/trang đệm để tiết kiệm 20–35% thời gian &amp; token.</p>
+    </div>
+    <div id="c-srcinfo" class="vbs-hint">Chưa nạp ảnh nào (vẫn có thể dựng khung ngữ cảnh ban đầu từ dữ liệu chính chủ ở mục 2).</div>
+    <div id="c-chaplist"></div>
+  </section>
+
+  <section class="vbs-card">
+    <h2>2. Thông tin tác phẩm &amp; Tra cứu nhân vật chính chủ</h2>
+    <div class="vbs-grid2">
+      <div class="vbs-field">
+        <label for="c-series">Tên truyện (bấm Tra cứu để tự nạp nhân vật gốc &amp; tóm tắt)</label>
+        <div class="vbs-row" style="margin:0">
+          <input type="text" id="c-series" placeholder="VD: Sousou no Frieren, Dandadan, One Piece…" style="flex:1 1 180px">
+          <button type="button" class="vbs-btn primary" id="c-lookup">🔎 Tra cứu chính chủ</button>
+        </div>
+        <div id="c-suggest" class="vxc-suggest"></div>
+      </div>
+      <div class="vbs-field">
+        <label for="c-range">Khoảng chương (để trống = tự suy từ tên thư mục)</label>
+        <input type="text" id="c-range" placeholder="VD: 1-12">
+      </div>
+    </div>
+
+    <div class="vxc-meta-box" id="c-meta-box">
+      <img id="c-meta-cover" alt="">
+      <div style="flex:1 1 auto;min-width:0">
+        <div class="vbs-row" style="margin:0 0 4px">
+          <b id="c-meta-title" style="font-size:14px"></b>
+          <span class="vx-chip ok" id="c-meta-count"></span>
+          <span class="vbs-sp"></span>
+          <button type="button" class="vbs-btn danger" id="c-meta-clear" style="padding:4px 9px;font-size:12px">Bỏ dữ liệu tra cứu</button>
+        </div>
+        <div class="vbs-hint" id="c-meta-desc" style="max-height:66px;overflow:auto"></div>
+      </div>
+    </div>
+
+    <div class="vbs-field" style="margin-top:10px"><label>Thể loại &amp; định hướng giọng dịch (chọn nhiều)</label><div id="c-genres" class="vbs-chips"></div></div>
+    <div class="vbs-row">
+      <label class="vbs-inline"><input type="checkbox" id="c-genre-auto" checked> Để AI tự nhận diện thêm thể loại từ hình ảnh</label>
+      <label class="vbs-inline"><input type="checkbox" id="c-use-meta" checked> Đối chiếu bảng tên gốc/phiên âm nhân vật chính chủ khi phân tích</label>
+    </div>
+    <div class="vbs-field"><label for="c-genre-extra">Ghi chú văn phong / quy tắc xưng hô chủ đạo</label><input type="text" id="c-genre-extra" placeholder="VD: giọng đời thường tự nhiên, đồng trang lứa xưng cậu–tớ, senpai gọi anh/chị…"></div>
+    <div class="vbs-field"><label for="c-notes">Yêu cầu riêng cho AI (thuật ngữ cố định, bẫy dịch cần lưu ý)</label><textarea id="c-notes" rows="3" placeholder="VD: Giữ nguyên tên chiêu thức tiếng Nhật kèm chú thích lần đầu; nhân vật A luôn nói trống không…"></textarea></div>
+  </section>
+
+  <section class="vbs-card">
+    <h2>3. Cấu hình phân tích tốc độ cao</h2>
+    <div class="vbs-grid3">
+      <div class="vbs-field"><label for="c-model">Model (tự đồng bộ mới nhất)</label><select id="c-model" data-model></select></div>
+      <div class="vbs-field"><label for="c-src">Ngôn ngữ gốc</label><select id="c-src"><option value="ja">Japanese (日本語)</option><option value="ko">Korean (한국어)</option><option value="zh">Chinese (中文)</option><option value="en">English</option></select></div>
+      <div class="vbs-field"><label for="c-dst">Ngôn ngữ hồ sơ</label><select id="c-dst"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
+      <div class="vbs-field"><label for="c-conc">Số luồng song song</label><input type="number" id="c-conc" min="1" max="8" value="3"></div>
+      <div class="vbs-field"><label for="c-batchsize">Số trang mỗi lô</label><input type="number" id="c-batchsize" min="2" max="14" value="8"></div>
+      <div class="vbs-field"><label for="c-sample">Chế độ chọn trang</label>
+        <select id="c-sample">
+          <option value="smart" selected>Thông minh (bỏ trang trắng, quét đủ thoại)</option>
+          <option value="spread">Lấy mẫu nhanh (đầu · giữa · cuối mỗi chương)</option>
+          <option value="all">Toàn bộ mọi trang</option>
+        </select>
+      </div>
+      <div class="vbs-field"><label for="c-maxbatch">Giới hạn số lô (0 = không giới hạn)</label><input type="number" id="c-maxbatch" min="0" value="0"></div>
+      <div class="vbs-field"><label for="c-delay">Giãn cách mỗi luồng (ms)</label><input type="number" id="c-delay" min="0" step="50" value="250"></div>
+      <div class="vbs-field"><label for="c-width">Thu nhỏ cạnh ngang tối đa (px)</label><input type="number" id="c-width" min="600" step="80" value="1200"></div>
+    </div>
+    <div class="vbs-row">
+      <label class="vbs-inline"><input type="checkbox" id="c-accum" checked> Cộng dồn tuyệt đối (không xoá dữ liệu hồ sơ cũ)</label>
+      <label class="vbs-inline"><input type="checkbox" id="c-autobase" checked> Tự nạp hồ sơ gần nhất cùng bộ làm nền</label>
+      <label class="vbs-inline"><input type="checkbox" id="c-autoapply" checked> Tự đồng bộ sang trang Dịch manga &amp; Dịch hàng loạt khi xong</label>
+    </div>
+    <div class="vbs-field"><label>Hồ sơ ngữ cảnh nền (để cộng dồn chương mới)</label>
+      <div class="vbs-row">
+        <label class="vbs-btn" for="c-basefile">📄 Chọn file nền</label>
+        <input type="file" id="c-basefile" accept=".txt,.md,.json,.csv,.docx" hidden>
+        <select id="c-lib" class="vbs-grow"></select>
+        <button type="button" class="vbs-btn" id="c-libload">Nạp bản đã chọn</button>
+        <button type="button" class="vbs-btn danger" id="c-baseclear">Bỏ bản nền</button>
+        <span class="vbs-hint" id="c-baseinfo">Chưa có bản nền.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="vbs-card">
+    <h2>4. Chạy phân tích &amp; tổng hợp</h2>
+    <div class="vbs-row">
+      <button type="button" class="vbs-btn primary" id="c-start">▶ Tạo hồ sơ ngữ cảnh 8 phần</button>
+      <button type="button" class="vbs-btn" id="c-resume" hidden>↻ Tiếp tục từ lô dở</button>
+      <button type="button" class="vbs-btn danger" id="c-stop" disabled>■ Dừng</button>
+      <span class="vbs-sp"></span><span class="vbs-hint" id="c-status">Sẵn sàng.</span>
+    </div>
+    <div class="vbs-progress"><div id="c-progress"></div></div>
+    <details open><summary>Nhật ký phân tích thời gian thực</summary><div id="c-log" class="vbs-log"></div></details>
+  </section>
+
+  <section class="vbs-card">
+    <h2>5. Hồ sơ ngữ cảnh 8 phần</h2>
+    <div class="vbs-row">
+      <button type="button" class="vbs-btn primary" id="c-apply">✓ Đặt làm ngữ cảnh hiện hành (Trang chính + Batch)</button>
+      <button type="button" class="vbs-btn" id="c-save">💾 Lưu vào thư viện</button>
+      <button type="button" class="vbs-btn" id="c-copy">📋 Copy</button>
+      <button type="button" class="vbs-btn" id="c-txt">⬇ .txt</button>
+      <button type="button" class="vbs-btn" id="c-docx">⬇ .docx</button>
+      <span class="vbs-sp"></span>
+      <div class="vx-seg" id="c-view-mode">
+        <button type="button" class="on" data-view="cards">Thẻ 8 phần</button>
+        <button type="button" data-view="raw">Văn bản thuần</button>
+      </div>
+    </div>
+    <div class="vxc-metrics" id="c-metrics"></div>
+    <input type="text" id="c-sec-filter" placeholder="Lọc nhanh nhân vật, cặp xưng hô (A → B), thuật ngữ trong hồ sơ…" style="margin-bottom:10px">
+    <div id="c-cards" class="vxc-sec-grid"></div>
+    <textarea id="c-out" rows="24" class="mono" style="display:none" placeholder="Hồ sơ ngữ cảnh 8 phần sẽ hiện ở đây…"></textarea>
+    <span class="vbs-hint" id="c-outinfo"></span>
+  </section>
+</main>
+
+<script src="jszip.min.js"></script>
+<script src="style-guide.js"></script>
+<script src="vb-models.js"></script>
+<script src="vb-shared.js"></script>
+<script src="vb-context.js"></script>
+<script src="assets/vx-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "VisionBox × Lilyzono — Dịch Manga & Tủ Truyện",
+  "short_name": "VisionBox",
+  "description": "Dịch Manga / Manhwa / Manhua bằng Gemini AI, dựng ngữ cảnh 8 phần trong Studio và tự động theo dõi chương mới nhất.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14161c",
+  "theme_color": "#14161c",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

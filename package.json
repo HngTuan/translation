@@ -1,0 +1,16 @@
+{
+  "name": "visionbox-cf",
+  "version": "2.0.0",
+  "private": true,
+  "description": "VisionBox × Lilyzono – dịch manga bằng Gemini + tủ truyện theo dõi chương mới, chạy trên Cloudflare Pages",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && wrangler pages dev public --port 8788",
+    "deploy": "node scripts/build.mjs && wrangler pages deploy public --project-name visionbox",
+    "sync-upstream": "node scripts/sync-upstream.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
